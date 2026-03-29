@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Contactez MANAYAN | Service Client Hair Tea</title>
+    <meta name="description" content="Contactez l'équipe MANAYAN. Service client réactif, conseils personnalisés. Réponse sous 24h garantie.">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            --forest: #1a3a2e;
+            --sage: #556b2f;
+            --moss: #73956f;
+            --cream: #fef9f3;
+            --sand: #f4ede4;
+            --gold: #c9a961;
+            --terracotta: #d4a574;
+            --shadow-soft: rgba(26,58,46,0.08);
+            --shadow-hard: rgba(26,58,46,0.25);
+            --nav-h: 70px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+        body { font-family:'Montserrat',sans-serif; background:var(--cream); color:var(--forest); overflow-x:hidden; -webkit-font-smoothing:antialiased; cursor:none; }
+        img { max-width:100%; display:block; }
+        a { color:inherit; text-decoration:none; cursor:none; }
+        button { font-family:inherit; cursor:none; }
+        input, textarea, select { cursor:none; }
+
+        #cursor-dot {
+            position:fixed; top:0; left:0;
+            width:10px; height:10px;
+            background:var(--forest);
+            border-radius:50%;
+            pointer-events:none; z-index:99999;
+            transform:translate(-50%,-50%);
+            transition:background .25s, width .25s, height .25s;
+            will-change:transform;
+        }
+        #cursor-ring {
+            position:fixed; top:0; left:0;
+            width:38px; height:38px;
+            border:2px solid var(--sage);
+            border-radius:50%;
+            pointer-events:none; z-index:99998;
+            transform:translate(-50%,-50%);
+            transition:width .35s cubic-bezier(.25,.46,.45,.94),
+                        height .35s cubic-bezier(.25,.46,.45,.94),
+                        border-color .3s, opacity .3s;
+            opacity:.75;
+            will-change:transform;
+        }
+        #cursor-trail {
+            position:fixed; top:0; left:0;
+            pointer-events:none; z-index:99996;
+            will-change:transform;
+        }
+        #cursor-trail span {
+            position:absolute;
+            display:block;
+            border-radius:50%;
+            background:var(--moss);
+            transform:translate(-50%,-50%);
+            opacity:0;
+            pointer-events:none;
+        }
+        body.cursor-hover #cursor-dot  { width:6px; height:6px; background:var(--gold); }
+        body.cursor-hover #cursor-ring { width:58px; height:58px; border-color:var(--gold); opacity:.55; }
+        body.cursor-click #cursor-dot  { transform:translate(-50%,-50%) scale(.4); }
+        body.cursor-click #cursor-ring { width:26px; height:26px; border-color:var(--terracotta); opacity:1; }
+        @media (pointer:coarse) {
+            #cursor-dot, #cursor-ring, #cursor-trail { display:none; }
+            body,a,button,input,textarea,select { cursor:auto; }
+        }
+
+        .navbar {
+            position:fixed; top:0; left:0; right:0; height:var(--nav-h);
+            background:rgba(254,249,243,0.97); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+            display:flex; align-items:center; justify-content:space-between;
+            padding:0 5%; z-index:1000;
+            border-bottom:1px solid rgba(26,58,46,0.1); box-shadow:0 2px 16px var(--shadow-soft);
+        }
+        .logo { font-family:'Playfair Display',serif; font-size:30px; font-weight:700; letter-spacing:6px; color:var(--forest); }
+        .nav-links { display:flex; gap:40px; list-style:none; }
+        .nav-links a { font-weight:500; font-size:12px; letter-spacing:2px; text-transform:uppercase; position:relative; transition:color 0.3s; }
+        .nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:var(--sage); transition:width 0.35s; }
+        .nav-links a:hover, .nav-links a.active { color:var(--sage); }
+        .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+        .nav-right { display:flex; align-items:center; gap:18px; }
+        .lang-switch { display:flex; background:var(--sand); padding:5px 10px; border-radius:20px; gap:4px; }
+        .lang-btn { background:transparent; border:none; color:var(--sage); font-weight:600; font-size:11px; letter-spacing:1px; padding:5px 10px; border-radius:15px; transition:all 0.3s; min-width:44px; min-height:32px; }
+        .lang-btn.active { background:var(--sage); color:white; }
+        .cart-btn { position:relative; font-size:22px; min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center; }
+        .cart-badge { position:absolute; top:2px; right:2px; background:var(--terracotta); color:white; min-width:18px; height:18px; border-radius:9px; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+
+        .hamburger { display:none; flex-direction:column; justify-content:center; align-items:center; width:44px; height:44px; background:transparent; border:none; gap:5px; padding:8px; }
+        .hamburger span { display:block; width:22px; height:2px; background:var(--forest); border-radius:2px; transition:all 0.35s cubic-bezier(0.4,0,0.2,1); transform-origin:center; }
+        .hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+        .hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+        .drawer-overlay { position:fixed; inset:0; background:rgba(26,58,46,0.55); z-index:1998; opacity:0; pointer-events:none; transition:opacity 0.35s; }
+        .drawer-overlay.open { opacity:1; pointer-events:all; }
+        .drawer { position:fixed; top:0; left:0; width:min(80vw,300px); height:100%; background:white; z-index:1999; transform:translateX(-100%); transition:transform 0.38s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; overflow-y:auto; padding-bottom:var(--safe-bottom); }
+        .drawer.open { transform:translateX(0); }
+        .drawer-header { padding:20px 24px; border-bottom:1px solid var(--sand); display:flex; justify-content:space-between; align-items:center; }
+        .drawer-logo { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; letter-spacing:4px; color:var(--forest); }
+        .drawer-close { background:transparent; border:none; font-size:28px; color:var(--forest); min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center; opacity:0.7; }
+        .drawer-nav { padding:16px 0; flex:1; }
+        .drawer-nav a { display:flex; align-items:center; padding:16px 24px; font-size:16px; font-weight:500; letter-spacing:1px; color:var(--forest); border-bottom:1px solid var(--sand); transition:background 0.2s, color 0.2s; min-height:56px; }
+        .drawer-nav a:hover { background:var(--sand); color:var(--sage); }
+        .drawer-nav a:last-child { border-bottom:none; }
+        .drawer-footer { padding:24px; border-top:1px solid var(--sand); }
+        .drawer-lang { display:flex; gap:10px; }
+        .drawer-lang button { flex:1; padding:12px; border:2px solid var(--sand); background:transparent; border-radius:12px; font-size:13px; font-weight:600; color:var(--sage); letter-spacing:1px; transition:all 0.3s; }
+        .drawer-lang button.active { background:var(--sage); border-color:var(--sage); color:white; }
+
+        .page-header {
+            margin-top: var(--nav-h);
+            background: linear-gradient(135deg, var(--sand), var(--cream));
+            padding: clamp(50px,8vw,85px) 5% clamp(40px,6vw,65px);
+            text-align: center;
+        }
+        .page-header h1 { font-family:'Playfair Display',serif; font-size:clamp(26px,5vw,54px); font-weight:700; margin-bottom:14px; color:var(--forest); }
+        .page-header p { font-size:clamp(14px,1.6vw,18px); color:var(--sage); max-width:760px; margin:0 auto; line-height:1.7; }
+
+        .contact-wrap {
+            max-width: 1300px;
+            margin: clamp(50px,7vw,80px) auto;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        .card {
+            background: white;
+            padding: clamp(28px,4vw,50px);
+            border-radius: 24px;
+            box-shadow: 0 10px 38px var(--shadow-soft);
+        }
+        .card h2 { font-family:'Playfair Display',serif; font-size:clamp(24px,3vw,36px); margin-bottom:28px; color:var(--forest); }
+
+        .contact-item {
+            display:flex; align-items:flex-start; gap:18px;
+            margin-bottom:28px; padding-bottom:28px;
+            border-bottom:1px solid var(--sand);
+        }
+        .contact-item:last-of-type { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+
+        .c-icon {
+            font-size:26px; width:52px; height:52px;
+            background:var(--sand); border-radius:50%;
+            display:flex; align-items:center; justify-content:center; flex-shrink:0;
+        }
+        .c-details h3 { font-size:17px; font-weight:600; margin-bottom:7px; color:var(--forest); }
+        .c-details p { font-size:15px; line-height:1.7; color:var(--sage); }
+        .c-details a { color:var(--sage); transition:color 0.3s; }
+        .c-details a:hover { color:var(--forest); }
+
+        .map-box {
+            margin-top:32px; height:260px;
+            background:var(--sand); border-radius:18px;
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:center;
+            color:var(--sage); gap:10px;
+        }
+        .map-box span { font-size:42px; }
+        .map-box p { font-size:15px; font-weight:600; text-align:center; }
+        .map-box small { font-size:13px; text-align:center; }
+
+        .form-group { margin-bottom:22px; }
+        .form-group label { display:block; font-size:12px; font-weight:700; color:var(--forest); margin-bottom:8px; text-transform:uppercase; letter-spacing:1.5px; }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width:100%; padding:13px 17px;
+            border:2px solid var(--sand); border-radius:14px;
+            font-size:15px; font-family:'Montserrat',sans-serif;
+            color:var(--forest); transition:all 0.3s; outline:none;
+            min-height:50px; background:white;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus { border-color:var(--sage); box-shadow:0 4px 18px var(--shadow-soft); }
+        .form-group textarea { resize:vertical; min-height:130px; }
+
+        .submit-btn {
+            width:100%; padding:17px;
+            background:var(--forest); color:white; border:none;
+            border-radius:28px; font-size:14px; font-weight:700;
+            letter-spacing:2px; text-transform:uppercase;
+            transition:all 0.3s; margin-top:10px; min-height:54px;
+        }
+        .submit-btn:hover { background:var(--sage); transform:translateY(-3px); box-shadow:0 14px 35px var(--shadow-hard); }
+
+        .reviews-section {
+            background: linear-gradient(135deg, var(--sand), var(--cream));
+            padding: clamp(60px,8vw,100px) 5%;
+            margin-top: clamp(60px,8vw,100px);
+        }
+        .reviews-header { text-align:center; max-width:860px; margin:0 auto clamp(44px,6vw,60px); }
+        .reviews-header h2 { font-family:'Playfair Display',serif; font-size:clamp(26px,4vw,50px); margin-bottom:24px; color:var(--forest); }
+
+        .reviews-stats { display:flex; justify-content:center; gap:clamp(24px,4vw,50px); flex-wrap:wrap; }
+        .stat-box { text-align:center; }
+        .stat-num { font-family:'Playfair Display',serif; font-size:clamp(36px,5vw,54px); font-weight:700; color:var(--gold); display:block; }
+        .stat-lbl { font-size:12px; color:var(--sage); text-transform:uppercase; letter-spacing:2px; font-weight:600; }
+
+        .reviews-grid {
+            max-width:1300px; margin:0 auto;
+            display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+        }
+        .review-card {
+            background:white; padding:32px 28px; border-radius:22px;
+            box-shadow:0 8px 28px var(--shadow-soft);
+            transition:transform 0.35s, box-shadow 0.35s;
+        }
+        .review-card:hover { transform:translateY(-6px); box-shadow:0 18px 44px var(--shadow-hard); }
+        .rev-header { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+        .rev-avatar { width:52px; height:52px; border-radius:50%; background:var(--moss); color:white; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0; }
+        .rev-name { font-size:16px; font-weight:600; color:var(--forest); }
+        .rev-loc  { font-size:12px; color:var(--sage); margin-top:3px; }
+        .rev-stars { color:var(--gold); font-size:18px; margin-bottom:12px; }
+        .rev-text { font-size:14px; line-height:1.75; color:var(--sage); margin-bottom:16px; }
+        .rev-date { font-size:11px; color:#aaa; font-style:italic; }
+        .verified-badge { display:inline-block; background:var(--moss); color:white; padding:4px 12px; border-radius:14px; font-size:10px; font-weight:700; letter-spacing:1px; margin-top:10px; }
+
+        .t-highlight {
+            max-width:1100px; margin:clamp(50px,7vw,80px) auto 0;
+            background:white; padding:clamp(28px,4vw,56px);
+            border-radius:28px; box-shadow:0 14px 46px var(--shadow-hard);
+            display:grid; grid-template-columns:260px 1fr; gap:44px; align-items:center;
+        }
+        .t-img-box { position:relative; }
+        .t-img-box img { width:100%; border-radius:18px; box-shadow:0 8px 28px var(--shadow-soft); }
+        .t-img-badge { position:absolute; top:-12px; right:-12px; background:var(--gold); color:white; width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 8px 24px rgba(201,169,97,0.4); }
+        .t-content-box { position:relative; }
+        .t-quote { font-size:90px; color:var(--sand); position:absolute; top:-50px; left:-28px; line-height:1; font-family:'Playfair Display',serif; }
+        .t-text { font-family:'Playfair Display',serif; font-size:clamp(18px,2.2vw,26px); line-height:1.65; color:var(--forest); font-style:italic; margin-bottom:28px; position:relative; z-index:2; }
+        .t-author { display:flex; align-items:center; gap:14px; }
+        .t-avatar { width:60px; height:60px; border-radius:50%; background:var(--terracotta); color:white; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; }
+        .t-name { font-size:18px; font-weight:600; color:var(--forest); }
+        .t-sub  { font-size:13px; color:var(--sage); margin-top:3px; }
+        .t-stars { color:var(--gold); font-size:22px; margin-top:8px; }
+
+        .faq-section { max-width:900px; margin:clamp(60px,8vw,100px) auto; padding:0 5%; }
+        .faq-section h2 { font-family:'Playfair Display',serif; font-size:clamp(26px,4vw,46px); text-align:center; margin-bottom:clamp(36px,5vw,56px); color:var(--forest); }
+        .faq-item {
+            background:white; padding:clamp(18px,2.5vw,28px);
+            border-radius:18px; margin-bottom:16px;
+            box-shadow:0 4px 18px var(--shadow-soft);
+            cursor:pointer; transition:box-shadow 0.3s;
+        }
+        .faq-item:hover { box-shadow:0 10px 30px var(--shadow-hard); }
+        .faq-q { display:flex; justify-content:space-between; align-items:center; font-size:clamp(15px,1.8vw,18px); font-weight:600; color:var(--forest); gap:14px; }
+        .faq-toggle { font-size:24px; color:var(--sage); transition:transform 0.3s; flex-shrink:0; min-width:32px; min-height:32px; display:flex; align-items:center; justify-content:center; }
+        .faq-item.open .faq-toggle { transform:rotate(45deg); }
+        .faq-a { max-height:0; overflow:hidden; transition:max-height 0.4s ease; font-size:15px; line-height:1.8; color:var(--sage); }
+        .faq-item.open .faq-a { max-height:400px; margin-top:18px; }
+
+        footer { background:var(--forest); color:white; padding:clamp(50px,7vw,80px) 5% calc(30px + var(--safe-bottom)); margin-top:clamp(60px,8vw,100px); }
+        .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:50px; max-width:1300px; margin:0 auto 50px; }
+        .footer-brand-name { font-family:'Playfair Display',serif; font-size:30px; font-weight:700; letter-spacing:4px; margin-bottom:16px; }
+        .footer-brand p { font-size:14px; line-height:1.8; color:var(--moss); }
+        .footer-col h4 { font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:18px; color:white; }
+        .footer-col a { display:block; color:var(--moss); font-size:14px; margin-bottom:10px; transition:color 0.3s; }
+        .footer-col a:hover { color:white; }
+        .footer-bottom { text-align:center; padding-top:36px; border-top:1px solid rgba(115,149,111,0.3); color:var(--moss); font-size:12px; }
+
+        @media (max-width: 1024px) {
+            .nav-links { display:none; }
+            .hamburger { display:flex; }
+            .reviews-grid { grid-template-columns:repeat(2,1fr); gap:20px; }
+            .t-highlight { grid-template-columns:1fr; gap:34px; }
+            .footer-grid { grid-template-columns:1fr 1fr; gap:36px; }
+        }
+
+        @media (max-width: 768px) {
+            :root { --nav-h:62px; }
+            .navbar { padding:0 4%; }
+            .logo { font-size:22px; letter-spacing:4px; }
+            .lang-switch { display:none; }
+            .page-header { padding:44px 4% 36px; }
+            .page-header h1 { font-size:clamp(22px,7vw,30px); }
+            .page-header p { font-size:14px; }
+            .contact-wrap { grid-template-columns:1fr; gap:28px; margin:44px auto; }
+            .card { padding:24px 20px; }
+            .card h2 { font-size:clamp(20px,6vw,26px); margin-bottom:22px; }
+            .contact-item { gap:14px; margin-bottom:22px; padding-bottom:22px; }
+            .c-icon { font-size:22px; width:46px; height:46px; }
+            .c-details h3 { font-size:16px; }
+            .c-details p { font-size:14px; }
+            .map-box { height:220px; margin-top:24px; }
+            .map-box span { font-size:36px; }
+            .form-group { margin-bottom:18px; }
+            .form-group label { font-size:11px; }
+            .form-group input,
+            .form-group textarea,
+            .form-group select { padding:12px 15px; font-size:14px; min-height:50px; }
+            .form-group textarea { min-height:120px; }
+            .submit-btn { min-height:52px; font-size:13px; }
+            .reviews-section { padding:54px 4%; margin-top:54px; }
+            .reviews-header h2 { font-size:clamp(22px,6.5vw,30px); }
+            .reviews-stats { gap:20px; }
+            .stat-num { font-size:clamp(30px,8vw,42px); }
+            .reviews-grid { grid-template-columns:1fr; gap:16px; }
+            .review-card { padding:24px 20px; }
+            .rev-avatar { width:46px; height:46px; font-size:18px; }
+            .rev-name { font-size:15px; }
+            .rev-text { font-size:13px; }
+            .t-highlight { padding:24px 20px; gap:28px; margin-top:44px; }
+            .t-quote { font-size:64px; top:-36px; left:-14px; }
+            .t-text { font-size:clamp(16px,4.5vw,20px); }
+            .t-avatar { width:52px; height:52px; font-size:20px; }
+            .t-name { font-size:16px; }
+            .t-img-badge { width:52px; height:52px; font-size:22px; top:-8px; right:-8px; }
+            .faq-section { margin:54px auto; }
+            .faq-section h2 { font-size:clamp(22px,6.5vw,30px); margin-bottom:32px; }
+            .faq-item { padding:18px 16px; }
+            .faq-q { font-size:15px; }
+            footer { padding:50px 4% calc(24px + var(--safe-bottom)); margin-top:54px; }
+            .footer-grid { grid-template-columns:1fr 1fr; gap:28px; }
+            .footer-brand-name { font-size:24px; }
+        }
+
+        @media (max-width: 390px) {
+            .logo { font-size:19px; letter-spacing:3px; }
+            .page-header h1 { font-size:clamp(20px,7.5vw,26px); }
+            .contact-wrap { margin:36px auto; }
+            .card { padding:20px 16px; }
+            .footer-grid { grid-template-columns:1fr; gap:24px; }
+            .t-highlight { padding:20px 16px; }
+        }
+
+        @media (min-width: 430px) and (max-width: 768px) {
+            .reviews-grid { grid-template-columns:repeat(2,1fr); gap:14px; }
+            .review-card { padding:22px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-trail"></div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+    <div class="drawer-header">
+        <span class="drawer-logo">MANAYAN</span>
+        <button class="drawer-close" onclick="closeDrawer()">×</button>
+    </div>
+    <nav class="drawer-nav">
+        <a href="index.html">🏠 Accueil</a>
+        <a href="boutique.html">🛍️ Boutique</a>
+        <a href="propos.html">🌿 À propos</a>
+        <a href="contact.html">✉️ Contact</a>
+    </nav>
+    <div class="drawer-footer">
+        <div class="drawer-lang">
+            <button id="dlang-fr" class="active">FR</button>
+            <button id="dlang-en">EN</button>
+        </div>
+    </div>
+</aside>
+
+<header class="navbar">
+    <button class="hamburger" id="hamburger" onclick="openDrawer()" aria-label="Menu">
+        <span></span><span></span><span></span>
+    </button>
+    <a href="index.html" class="logo">MANAYAN</a>
+    <ul class="nav-links">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="boutique.html">Boutique</a></li>
+        <li><a href="propos.html">À propos</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="fr">FR</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="panier.html" class="cart-btn" aria-label="Panier">
+            🛒<span class="cart-badge" id="cartCount">0</span>
+        </a>
+    </div>
+</header>
+
+<header class="page-header">
+    <h1>Contactez l'équipe MANAYAN</h1>
+    <p>Notre service client est à votre écoute pour toutes vos questions sur nos Hair Tea et infusions botaniques. Conseils personnalisés, suivi de commande : nous vous répondons sous 24h.</p>
+</header>
+
+<section class="contact-wrap">
+    <div class="card">
+        <h2>Nos Coordonnées</h2>
+
+        <div class="contact-item">
+            <div class="c-icon">📍</div>
+            <div class="c-details">
+                <h3>Adresse</h3>
+                <p>15 Rue de la Beauté<br>75008 Paris, France</p>
+            </div>
+        </div>
+
+        <div class="contact-item">
+            <div class="c-icon">📞</div>
+            <div class="c-details">
+                <h3>Téléphone</h3>
+                <p><a href="tel:+33142857396">+33 1 42 85 73 96</a><br>
+                Lundi–Vendredi : 9h–18h<br>
+                Conseils personnalisés francophones</p>
+            </div>
+        </div>
+
+        <div class="contact-item">
+            <div class="c-icon">✉️</div>
+            <div class="c-details">
+                <h3>Email</h3>
+                <p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="40232f2e34212334002d212e2139212e6e2632">[email&#160;protected]</a><br>
+                <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9dfefcf0f4f1f1f8ddf0fcf3fce4fcf3b3fbef">[email&#160;protected]</a><br>
+                Réponse garantie sous 24h ouvrées</p>
+            </div>
+        </div>
+
+        <div class="contact-item">
+            <div class="c-icon">⏰</div>
+            <div class="c-details">
+                <h3>Horaires</h3>
+                <p>Lun–Ven : 9h00 – 18h00<br>
+                Samedi : 10h00 – 17h00<br>
+                Dimanche : Fermé</p>
+            </div>
+        </div>
+
+        <div class="map-box">
+            <span>🗺️</span>
+            <p>15 Rue de la Beauté, 75008 Paris</p>
+            <small>Métro : Madeleine (lignes 8, 12, 14)</small>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Envoyez-nous un message</h2>
+        <form onsubmit="sendForm(event)" novalidate>
+            <div class="form-group">
+                <label for="name">Nom complet *</label>
+                <input type="text" id="name" placeholder="Votre nom" required autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" placeholder="votre@email.fr" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="phone">Téléphone</label>
+                <input type="tel" id="phone" placeholder="+33 6 00 00 00 00" autocomplete="tel">
+            </div>
+            <div class="form-group">
+                <label for="subject">Sujet *</label>
+                <select id="subject" required>
+                    <option value="">Sélectionnez un sujet…</option>
+                    <option value="produit">Question sur un produit</option>
+                    <option value="commande">Suivi de commande</option>
+                    <option value="conseil">Demande de conseil</option>
+                    <option value="partenariat">Partenariat / Collaboration</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="message">Votre message * <span id="charCount" style="font-weight:400;color:var(--sage);font-size:11px;letter-spacing:0">0 / 3000</span></label>
+                <textarea id="message" placeholder="Décrivez votre demande…" required maxlength="3000"></textarea>
+            </div>
+
+            <!-- Honeypot anti-spam -->
+            <div style="position:absolute;left:-9999px;opacity:0;pointer-events:none" aria-hidden="true">
+                <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div id="formMsg" style="display:none;padding:14px 18px;border-radius:14px;font-size:14px;font-weight:600;margin-bottom:14px;text-align:center"></div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Envoyer le message</button>
+        </form>
+    </div>
+</section>
+
+<section class="reviews-section">
+    <div class="reviews-header">
+        <h2>Ce que disent nos clientes</h2>
+        <div class="reviews-stats">
+            <div class="stat-box">
+                <span class="stat-num">4.9</span>
+                <span class="stat-lbl">Note moyenne</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">2 847</span>
+                <span class="stat-lbl">Avis vérifiés</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">98%</span>
+                <span class="stat-lbl">Recommandent</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="reviews-grid">
+        <div class="review-card">
+            <div class="rev-header"><div class="rev-avatar">C</div><div><div class="rev-name">Clara Moreau</div><div class="rev-loc">Lyon, France</div></div></div>
+            <div class="rev-stars">★★★★★</div>
+            <p class="rev-text">Résultats extraordinaires ! Mes cheveux étaient fragiles et ternes. Après 2 mois d'utilisation régulière, la transformation est spectaculaire. Plus épais, brillants et une pousse accélérée. Je ne peux plus m'en passer !</p>
+            <p class="rev-date">Il y a 3 semaines</p>
+            <span class="verified-badge">✓ Achat vérifié</span>
+        </div>
+        <div class="review-card">
+            <div class="rev-header"><div class="rev-avatar">S</div><div><div class="rev-name">Sarah Martin</div><div class="rev-loc">Paris, France</div></div></div>
+            <div class="rev-stars">★★★★★</div>
+            <p class="rev-text">Le meilleur investissement capillaire que j'ai fait ! L'odeur est divine et les résultats sont là. En 6 semaines, j'ai gagné presque 3cm de pousse. Je recommande à 100% !</p>
+            <p class="rev-date">Il y a 1 mois</p>
+            <span class="verified-badge">✓ Achat vérifié</span>
+        </div>
+        <div class="review-card">
+            <div class="rev-header"><div class="rev-avatar">M</div><div><div class="rev-name">Marie Dubois</div><div class="rev-loc">Marseille, France</div></div></div>
+            <div class="rev-stars">★★★★★</div>
+            <p class="rev-text">Incroyable ! J'avais perdu beaucoup de cheveux après ma grossesse. Le rituel MANAYAN a stoppé la chute et stimulé une repousse que je n'espérais plus. Merci Camille pour vos conseils !</p>
+            <p class="rev-date">Il y a 1 mois</p>
+            <span class="verified-badge">✓ Achat vérifié</span>
+        </div>
+        <div class="review-card">
+            <div class="rev-header"><div class="rev-avatar">L</div><div><div class="rev-name">Laura Petit</div><div class="rev-loc">Toulouse, France</div></div></div>
+            <div class="rev-stars">★★★★★</div>
+            <p class="rev-text">Produit 100% naturel et vraiment efficace. Mes cheveux n'ont jamais été aussi beaux. La texture est incroyable — doux et brillants. Je viens de commander ma 3ème cure !</p>
+            <p class="rev-date">Il y a 2 mois</p>
+            <span class="verified-badge">✓ Achat vérifié</span>
+        </div>
+        <div class="review-card">
+            <div class="rev-header"><div class="rev-avatar">J</div><div><div class="rev-name">Julie Bernard</div><div class="rev-loc">Bordeaux, France</div></div></div>
+            <div class="rev-stars">★★★★★</div>
+            <p class="rev-text">Enfin un produit qui tient ses promesses ! Mes cheveux afro adorent ces infusions. Pousse accélérée, boucles définies et hydratées. Le service client est ultra réactif.</p>
+            <p class="rev-date">Il y a 2 mois</p>
+            <span class="verified-badge">✓ Achat vérifié</span>
+        </div>
+        <div class="review-card">
+            <div class="rev-header"><div class="rev-avatar">A</div><div><div class="rev-name">Amina Kante</div><div class="rev-loc">Nantes, France</div></div></div>
+            <div class="rev-stars">★★★★★</div>
+            <p class="rev-text">Je suis bluffée par la qualité ! Packaging magnifique et résultats visibles. Mes cheveux poussent plus vite et sont beaucoup moins cassants. MANAYAN, un incontournable.</p>
+            <p class="rev-date">Il y a 3 mois</p>
+            <span class="verified-badge">✓ Achat vérifié</span>
+        </div>
+    </div>
+
+    <div class="t-highlight">
+        <div class="t-img-box">
+            <img src="https://scout-buzz-15590094.figma.site/_assets/v11/5056090f50b02fc7e8813d2586075e5b5b2eee5a.png" alt="Témoignage Clara Moreau MANAYAN" loading="lazy">
+            <div class="t-img-badge">⭐</div>
+        </div>
+        <div class="t-content-box">
+            <div class="t-quote">"</div>
+            <p class="t-text">MANAYAN a changé ma vie capillaire. Après des années de déceptions, j'ai enfin trouvé LA solution naturelle qui fonctionne. Mes cheveux sont métamorphosés !</p>
+            <div class="t-author">
+                <div class="t-avatar">C</div>
+                <div>
+                    <div class="t-name">Clara Moreau</div>
+                    <div class="t-sub">Cliente fidèle depuis 8 mois | Lyon</div>
+                    <div class="t-stars">★★★★★</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="faq-section">
+    <h2>Questions Fréquentes</h2>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Combien de temps avant de voir des résultats ?</span><span class="faq-toggle">+</span></div>
+        <div class="faq-a">Les premiers résultats sont généralement visibles après 2-3 semaines d'utilisation régulière. Pour une transformation optimale, nous recommandons une cure de 8-12 semaines.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Les produits conviennent-ils à tous types de cheveux ?</span><span class="faq-toggle">+</span></div>
+        <div class="faq-a">Oui ! Nos Hair Teas sont formulés pour convenir à tous les types de cheveux : bouclés, lisses, crépus, colorés, fins ou épais. Nos formules botaniques s'adaptent aux besoins de chaque chevelure.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Livrez-vous partout en France ?</span><span class="faq-toggle">+</span></div>
+        <div class="faq-a">Oui, nous livrons dans toute la France métropolitaine et les DOM-TOM. La livraison est offerte dès 50€ d'achat. Les commandes passées avant 14h sont expédiées le jour même.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Puis-je utiliser les Hair Teas avec d'autres produits ?</span><span class="faq-toggle">+</span></div>
+        <div class="faq-a">Absolument ! Nos Hair Teas se combinent parfaitement avec votre routine capillaire habituelle. Ils complètent idéalement vos shampoings, après-shampoings et masques.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Puis-je contacter Camille pour des conseils personnalisés ?</span><span class="faq-toggle">+</span></div>
+        <div class="faq-a">Oui ! Camille et notre équipe d'expertes sont disponibles pour vous conseiller. Contactez-nous par email à <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2645494852474552664b4748475f4748084054">[email&#160;protected]</a> ou par téléphone au +33 1 42 85 73 96.</div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <div class="footer-brand-name">MANAYAN</div>
+            <p>La référence de la pousse capillaire naturelle. Des formules botaniques d'exception pour révéler la beauté de vos cheveux.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Navigation</h4>
+            <a href="index.html">Accueil</a>
+            <a href="boutique.html">Boutique</a>
+            <a href="propos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <div class="footer-col">
+            <h4>Informations</h4>
+            <a href="cgv.html">CGV</a>
+            <a href="cgv.html#livraison">Livraison</a>
+            <a href="mentions-legales.html">Mentions légales</a>
+            <a href="confidentialite.html">Confidentialité</a>
+        </div>
+        <div class="footer-col">
+            <h4>Contact</h4>
+            <a href="/cdn-cgi/l/email-protection#9ffcf0f1ebfefcebdff2fef1fee6fef1b1f9ed"><span class="__cf_email__" data-cfemail="adcec2c3d9ccced9edc0ccc3ccd4ccc383cbdf">[email&#160;protected]</span></a>
+            <a href="tel:+33142857396">+33 1 42 85 73 96</a>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2026 MANAYAN — Tous droits réservés</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ================================================================
+   MANAYAN — contact.js
+   ================================================================ */
+
+/* ── Drawer mobile ─────────────────────────────────────────────── */
+function openDrawer() {
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('drawerOverlay').classList.add('open');
+    document.getElementById('hamburger').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+    document.getElementById('hamburger').classList.remove('open');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ── Panier ────────────────────────────────────────────────────── */
+function updateCartCount() {
+    try {
+        const cart  = JSON.parse(localStorage.getItem('manayan_cart') || '[]');
+        const total = cart.reduce((acc, item) => acc + (item.qty || 1), 0);
+        const badge = document.getElementById('cartCount');
+        if (badge) badge.textContent = total;
+    } catch (e) {}
+}
+updateCartCount();
+window.addEventListener('storage', updateCartCount);
+
+/* ── Compteur de caractères ─────────────────────────────────────── */
+(function initCharCounter() {
+    const textarea = document.getElementById('message');
+    const counter  = document.getElementById('charCount');
+    if (!textarea || !counter) return;
+    function updateCounter() {
+        const len = textarea.value.length;
+        counter.textContent = `${len} / 3000`;
+        counter.style.color = len > 2700 ? '#c0392b' : 'var(--sage)';
+    }
+    textarea.addEventListener('input', updateCounter);
+    updateCounter();
+})();
+
+/* ── Validation temps réel ─────────────────────────────────────── */
+(function initLiveValidation() {
+    const rules = {
+        name:    v => v.trim().length >= 2  || 'Nom trop court (min. 2 caractères).',
+        email:   v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'E-mail invalide.',
+        subject: v => v !== ''              || 'Veuillez choisir un sujet.',
+        message: v => v.trim().length >= 10 || 'Message trop court (min. 10 caractères).',
+    };
+    Object.keys(rules).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const validate = () => {
+            const result = rules[id](el.value);
+            if (result === true) {
+                el.style.borderColor = 'var(--moss)';
+                removeError(el);
+            } else if (el.dataset.touched) {
+                el.style.borderColor = '#c0392b';
+                showError(el, result);
+            }
+        };
+        el.addEventListener('blur',   () => { el.dataset.touched = '1'; validate(); });
+        el.addEventListener('input',  validate);
+        el.addEventListener('change', validate);
+    });
+    function showError(el, msg) {
+        removeError(el);
+        const err = document.createElement('span');
+        err.className   = 'field-error';
+        err.textContent = msg;
+        err.style.cssText = 'display:block;color:#c0392b;font-size:11px;margin-top:5px;font-weight:600;';
+        el.parentNode.appendChild(err);
+    }
+    function removeError(el) {
+        const prev = el.parentNode.querySelector('.field-error');
+        if (prev) prev.remove();
+    }
+})();
+
+/* ================================================================
+   ✅ EMAILJS — IDs CORRECTS
+   ================================================================ */
+const EMAILJS_PUBLIC_KEY  = 'WCPpKur7CNMuhHaMB';
+const EMAILJS_SERVICE_ID  = 'service_manayan';
+const EMAILJS_TEMPLATE_ID = 'template_lv8jqms';  
+
+emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+/* ── Envoi du formulaire ────────────────────────────────────────── */
+async function sendForm(e) {
+    e.preventDefault();
+
+    const btn     = document.getElementById('submitBtn');
+    const name    = document.getElementById('name').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const phone   = document.getElementById('phone').value.trim();
+    const subject = document.getElementById('subject').value;
+    const message = document.getElementById('message').value.trim();
+    const website = document.getElementById('website')?.value || '';
+
+    /* Honeypot anti-bot */
+    if (website) return;
+
+    /* Validation */
+    const errors = [];
+    if (name.length < 2)                            errors.push('Nom requis (min. 2 caractères).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('E-mail invalide.');
+    if (!subject)                                    errors.push('Choisissez un sujet.');
+    if (message.length < 10)                        errors.push('Message trop court (min. 10 car.).');
+    if (message.length > 3000)                      errors.push('Message trop long (max 3000 car.).');
+    if (errors.length) { showFormMsg('error', errors.join(' ')); return; }
+
+    const subjectLabels = {
+        produit: 'Question sur un produit', commande: 'Suivi de commande',
+        conseil: 'Demande de conseil', partenariat: 'Partenariat / Collaboration', autre: 'Autre'
+    };
+
+    btn.disabled    = true;
+    btn.textContent = 'Envoi en cours…';
+    btn.style.background = 'var(--moss)';
+
+    const templateParams = {
+        from_name:     name,
+        from_email:    email,
+        phone:         phone || 'Non renseigné',
+        subject_label: subjectLabels[subject] || subject,
+        message:       message,
+        reply_to:      email,
+        to_email:      'cenecharles.kevin.sio@gmail.com',
+    };
+
+    try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+        showFormMsg('success', '✅ Message envoyé ! Nous vous répondrons sous 24h.');
+        e.target.reset();
+        document.getElementById('charCount').textContent = '0 / 3000';
+        btn.textContent = '✓ Message envoyé !';
+        setTimeout(() => {
+            btn.textContent      = 'Envoyer le message';
+            btn.disabled         = false;
+            btn.style.background = '';
+        }, 4000);
+    } catch (err) {
+        console.error('EmailJS error:', err);
+        showFormMsg('error', 'Erreur d\'envoi. Réessayez ou écrivez-nous directement par email.');
+        btn.textContent      = 'Envoyer le message';
+        btn.disabled         = false;
+        btn.style.background = '';
+    }
+}
+
+function showFormMsg(type, text) {
+    const box = document.getElementById('formMsg');
+    if (!box) return;
+    box.style.display    = 'block';
+    box.textContent      = text;
+    box.style.background = type === 'success' ? '#e8f5e9' : '#fdecea';
+    box.style.color      = type === 'success' ? '#2e7d32' : '#c0392b';
+    box.style.border     = `1px solid ${type === 'success' ? '#a5d6a7' : '#f5c6cb'}`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => { box.style.display = 'none'; }, 8000);
+}
+
+/* ── FAQ accordéon ─────────────────────────────────────────────── */
+function toggleFaq(item) {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+}
+
+/* ── Switch langue ──────────────────────────────────────────────── */
+(function initLangSwitch() {
+    const btns = document.querySelectorAll('.lang-btn, .drawer-lang button[data-lang]');
+    btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            btns.forEach(b => b.classList.remove('active'));
+            document.querySelectorAll(`[data-lang="${btn.dataset.lang}"]`)
+                    .forEach(b => b.classList.add('active'));
+            document.documentElement.lang = btn.dataset.lang;
+        });
+    });
+})();
+
+/* ── Animations cards avis ──────────────────────────────────────── */
+(function initCardAnimations() {
+    const cards = document.querySelectorAll('.review-card');
+    if (!('IntersectionObserver' in window)) return;
+    cards.forEach((card, i) => {
+        card.style.opacity   = '0';
+        card.style.transform = 'translateY(28px)';
+        card.style.transition = `opacity 0.55s ease ${i * 80}ms, transform 0.55s ease ${i * 80}ms`;
+    });
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity   = '1';
+                entry.target.style.transform = 'translateY(0)';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15 });
+    cards.forEach(card => observer.observe(card));
+})();
+
+/* ── Curseur custom ─────────────────────────────────────────────── */
+(function initCursor() {
+    if (window.matchMedia('(pointer:coarse)').matches) return;
+
+    const dot   = document.getElementById('cursor-dot');
+    const ring  = document.getElementById('cursor-ring');
+    const trail = document.getElementById('cursor-trail');
+    if (!dot || !ring) return;
+
+    let mx = -200, my = -200, rx = -200, ry = -200;
+
+    const TRAIL_COUNT = 8;
+    const particles   = [];
+    for (let i = 0; i < TRAIL_COUNT; i++) {
+        const s = document.createElement('span');
+        const size = 6 - i * 0.55;
+        s.style.cssText = `width:${size}px;height:${size}px;`;
+        trail.appendChild(s);
+        particles.push({ el: s, x: -200, y: -200 });
+    }
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    const LERP_RING  = 0.13;
+    const LERP_TRAIL = 0.22;
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function tick() {
+        dot.style.left = mx + 'px';
+        dot.style.top  = my + 'px';
+
+        rx = lerp(rx, mx, LERP_RING);
+        ry = lerp(ry, my, LERP_RING);
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+
+        let prevX = mx, prevY = my;
+        particles.forEach((p, i) => {
+            p.x = lerp(p.x, prevX, LERP_TRAIL - i * 0.015);
+            p.y = lerp(p.y, prevY, LERP_TRAIL - i * 0.015);
+            p.el.style.left    = p.x + 'px';
+            p.el.style.top     = p.y + 'px';
+            p.el.style.opacity = (1 - i / TRAIL_COUNT) * 0.35;
+            prevX = p.x; prevY = p.y;
+        });
+        requestAnimationFrame(tick);
+    }
+    tick();
+
+    const hoverSel = 'a, button, input, textarea, select, label, .faq-item, .card, .review-card, .submit-btn';
+    document.querySelectorAll(hoverSel).forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    document.addEventListener('mousedown', () => { document.body.classList.add('cursor-click'); spawnBurst(mx, my); });
+    document.addEventListener('mouseup',   () => document.body.classList.remove('cursor-click'));
+    document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
+    document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '0.75'; });
+
+    function spawnBurst(x, y) {
+        const colors = ['var(--gold)', 'var(--moss)', 'var(--terracotta)', 'var(--sage)'];
+        for (let i = 0; i < 10; i++) {
+            const p     = document.createElement('div');
+            const size  = Math.random() * 7 + 3;
+            const angle = (Math.PI * 2 / 10) * i + Math.random() * 0.4;
+            const dist  = Math.random() * 38 + 14;
+            const dx    = Math.cos(angle) * dist;
+            const dy    = Math.sin(angle) * dist;
+            p.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:50%;pointer-events:none;z-index:99995;transform:translate(-50%,-50%);opacity:1;transition:transform .55s cubic-bezier(.25,.46,.45,.94),opacity .55s ease;`;
+            document.body.appendChild(p);
+            requestAnimationFrame(() => { p.style.transform = `translate(${dx}px,${dy}px)`; p.style.opacity = '0'; });
+            setTimeout(() => p.remove(), 550);
+        }
+    }
+
+    document.addEventListener('click', e => spawnBurst(e.clientX, e.clientY));
+})();
+</script>
+</body>
+</html>
